@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio de Bloques — Programación Visual</title>
+
+  <!-- Scripts locales de Blockly (mantener este orden exacto) -->
+  <script src="blockly/blockly_compressed.js"></script>
+  <script src="blockly/blocks_compressed.js"></script>
+  <script src="blockly/python_compressed.js"></script>
+  <script src="blockly/msg/es.js"></script>
+
+  <style>
+    :root {
+      --tw-header: #ff4c4c;
+      --tw-header-text: #ffffff;
+      --tw-header-hover: rgba(0, 0, 0, 0.14);
+      --tw-bg: #e9f1fc;
+      --tw-surface: #ffffff;
+      --tw-workspace: #f9f9f9;
+      --tw-border: #d9e3f2;
+      --tw-text: #575e75;
+      --tw-text-strong: #23272f;
+      --tw-tab-inactive: #dbe7f7;
+      --tw-cat-selected: #e9f1fc;
+      --tw-cat-hover: #f0f4fa;
+      --tw-accent: #4c97ff;
+      --tw-code-bg: #1e222a;
+      --tw-code-text: #e6db74;
+      --tw-serial-bg: #11161d;
+      --tw-serial-text: #4ec9b0;
+      --tw-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      --tw-green: #4cbf56;
+      --tw-red: #ec5959;
+    }
+
+    body.dark {
+      --tw-header: #2d2d2d;
+      --tw-header-text: #f0f0f0;
+      --tw-header-hover: rgba(255, 255, 255, 0.1);
+      --tw-bg: #111111;
+      --tw-surface: #1e1e1e;
+      --tw-workspace: #141414;
+      --tw-border: #333333;
+      --tw-text: #c9d1d9;
+      --tw-text-strong: #f5f5f5;
+      --tw-tab-inactive: #252526;
+      --tw-cat-selected: #2a2d32;
+      --tw-cat-hover: #26292e;
+      --tw-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--tw-bg);
+      color: var(--tw-text);
+    }
+
+    /* ===== BARRA SUPERIOR ESTILO TURBOWARP ===== */
+    .topbar {
+      height: 48px;
+      flex-shrink: 0;
+      background: var(--tw-header);
+      color: var(--tw-header-text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 10px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+      z-index: 30;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.2px;
+      padding: 4px 10px 4px 4px;
+      margin-right: 4px;
+      user-select: none;
+    }
+
+    .brand-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.22);
+      display: grid;
+      place-items: center;
+    }
+
+    body.dark .brand-badge {
+      background: #ff4c4c;
+    }
+
+    .menu-wrap {
+      position: relative;
+    }
+
+    .top-btn {
+      background: transparent;
+      color: var(--tw-header-text);
+      border: none;
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.12s;
+    }
+
+    .top-btn:hover { background: var(--tw-header-hover); }
+
+    .dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      min-width: 195px;
+      background: var(--tw-surface);
+      color: var(--tw-text-strong);
+      border: 1px solid var(--tw-border);
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      padding: 5px;
+      z-index: 50;
+    }
+
+    .dropdown.open { display: block; }
+
+    .dropdown button {
+      width: 100%;
+      background: transparent;
+      color: inherit;
+      border: none;
+      border-radius: 5px;
+      padding: 8px 10px;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dropdown button:hover {
+      background: var(--tw-cat-selected);
+      color: var(--tw-accent);
+    }
+
+    .dropdown hr {
+      border: none;
+      border-top: 1px solid var(--tw-border);
+      margin: 4px 6px;
+    }
+
+    .usb-pill {
+      background: rgba(0, 0, 0, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s;
+    }
+
+    .usb-pill:hover { background: rgba(0, 0, 0, 0.28); }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ffb74d;
+      flex-shrink: 0;
+    }
+
+    .status-dot.connected {
+      background: #4ade80;
+      box-shadow: 0 0 6px rgba(74, 222, 128, 0.8);
+    }
+
+    /* ===== ÁREA PRINCIPAL ===== */
+    .main {
+      flex: 1;
+      display: flex;
+      gap: 10px;
+      padding: 8px 10px 10px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* ===== PANEL IZQUIERDO: PESTAÑAS + BLOCKLY ===== */
+    .editor-pane {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 2px;
+      flex-shrink: 0;
+      padding-left: 2px;
+      z-index: 2;
+    }
+
+    .tab-btn {
+      background: var(--tw-tab-inactive);
+      color: var(--tw-text);
+      border: 1px solid var(--tw-border);
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      top: 1px;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .tab-btn:hover { color: var(--tw-accent); }
+
+    .tab-btn.active {
+      background: var(--tw-surface);
+      color: var(--tw-accent);
+      z-index: 3;
+    }
+
+    .workspace-shell {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      background: var(--tw-surface);
+      border: 1px solid var(--tw-border);
+      border-radius: 0 8px 8px 8px;
+      overflow: hidden;
+      box-shadow: var(--tw-shadow);
+    }
+
+    .tab-panel {
+      position: absolute;
+      inset: 0;
+      display: none;
+    }
+
+    .tab-panel.active { display: block; }
+
+    #blocklyDiv {
+      position: absolute;
+      inset: 0;
+    }
+
+    /* ===== PESTAÑAS SECUNDARIAS: LÓGICA Y GUÍA RÁPIDA ===== */
+    .info-view {
+      padding: 22px 26px 32px;
+      height: 100%;
+      overflow-y: auto;
+      color: var(--tw-text-strong);
+    }
+
+    .info-view h2 {
+      margin: 0 0 6px;
+      font-size: 19px;
+      color: var(--tw-text-strong);
+    }
+
+    .info-view > p {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--tw-text);
+      line-height: 1.5;
+      max-width: 720px;
+    }
+
+    .cat-section {
+      margin-bottom: 22px;
+      max-width: 760px;
+    }
+
+    .cat-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--tw-text-strong);
+      margin: 0 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--tw-border);
+    }
+
+    .cat-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+    }
+
+    .block-card {
+      background: var(--tw-bg);
+      border: 1px solid var(--tw-border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .block-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .block-pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.1px;
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .block-pill.pill-cond {
+      border-radius: 999px;
+    }
+
+    .bg-motores { background: #ff8c1a; }
+    .bg-control { background: #9966ff; }
+    .bg-pines   { background: #4c97ff; }
+    .bg-logica  { background: #e69500; }
+    .bg-datos   { background: #44a844; }
+
+    .type-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--tw-surface);
+      border: 1px solid var(--tw-border);
+      color: var(--tw-text);
+      white-space: nowrap;
+    }
+
+    .block-card p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--tw-text);
+    }
+
+    .block-card p + p {
+      margin-top: 4px;
+      font-size: 12.3px;
+      opacity: 0.92;
+    }
+
+    .block-card strong {
+      color: var(--tw-text-strong);
+    }
+
+    .note-box {
+      max-width: 680px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border-left: 4px solid #ff8c1a;
+      background: var(--tw-bg);
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+      color: var(--tw-text);
+    }
+
+    .note-box strong { color: var(--tw-text-strong); }
+
+    /* ===== ESTILO DE CATEGORÍAS VERTICALES CON CÍRCULO (TURBOWARP) ===== */
+    .blocklyToolboxDiv,
+    .blocklyToolbox {
+      width: 74px !important;
+      border-right: 1px solid var(--tw-border) !important;
+      padding-top: 6px !important;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .tw-cat-wrap {
+      width: 100%;
+    }
+
+    .tw-cat-wrap > div {
+      border-left: none !important;
+      border-radius: 6px !important;
+      margin: 2px 4px !important;
+      padding: 8px 3px !important;
+      height: auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 4px !important;
+      cursor: pointer !important;
+      background: transparent !important;
+      color: var(--tw-text) !important;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .tw-cat-wrap > div:hover {
+      background: var(--tw-cat-hover) !important;
+      color: var(--tw-accent) !important;
+    }
+
+    .tw-cat-wrap.blocklyToolboxSelected > div,
+    .tw-cat-wrap.tw-selected > div,
+    .tw-cat-wrap > div.blocklyTreeSelected,
+    .tw-cat-wrap > div.tw-selected {
+      background: var(--tw-cat-selected) !important;
+      color: var(--tw-accent) !important;
+    }
+
+    .tw-cat-wrap > div::before {
+      content: "";
+      display: block;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--cat-color, #4c97ff);
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      flex-shrink: 0;
+    }
+
+    .tw-cat-wrap .blocklyTreeIcon,
+    .tw-cat-wrap .blocklyToolboxCategoryIcon {
+      display: none !important;
+    }
+
+    .tw-cat-wrap .blocklyTreeLabel,
+    .tw-cat-wrap .blocklyToolboxCategoryLabel {
+      font-size: 10.5px !important;
+      font-weight: 700 !important;
+      line-height: 1.15 !important;
+      text-align: center !important;
+      white-space: normal !important;
+      font-family: inherit !important;
+    }
+
+    .tw-motores { --cat-color: #ff8c1a; }
+    .tw-control { --cat-color: #9966ff; }
+    .tw-pines   { --cat-color: #4c97ff; }
+    .tw-logica  { --cat-color: #ffab19; }
+    .tw-datos   { --cat-color: #59c059; }
+
+    /* Cuadrícula en modo oscuro */
+    body.dark svg pattern line {
+      stroke: #32363f !important;
+    }
+
+    /* ===== PANEL DERECHO: ESTILO ESCENARIO TURBOWARP ===== */
+    .side-pane {
+      width: 410px;
+      max-width: 42%;
+      min-width: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      flex-shrink: 0;
+    }
+
+    .stage-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 2px 0;
+      flex-shrink: 0;
+    }
+
+    .flag-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-icon-btn {
+      height: 34px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--tw-text-strong);
+      transition: background 0.12s, transform 0.08s;
+    }
+
+    .stage-icon-btn:hover:not(:disabled) {
+      background: rgba(76, 151, 255, 0.15);
+    }
+
+    .stage-icon-btn:active:not(:disabled) { transform: scale(0.97); }
+
+    .stage-icon-btn.btn-upload:not(:disabled) {
+      background: rgba(76, 191, 86, 0.16);
+      border-color: rgba(76, 191, 86, 0.35);
+      color: #217a2c;
+    }
+
+    body.dark .stage-icon-btn.btn-upload:not(:disabled) {
+      color: #7ee787;
+    }
+
+    .stage-icon-btn.btn-stop:not(:disabled) {
+      background: rgba(236, 89, 89, 0.14);
+      border-color: rgba(236, 89, 89, 0.3);
+      color: #c62828;
+    }
+
+    body.dark .stage-icon-btn.btn-stop:not(:disabled) {
+      color: #ff8080;
+    }
+
+    .stage-icon-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .state-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--tw-text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 170px;
+    }
+
+    .card {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--tw-surface);
+      border: 1px solid var(--tw-border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: var(--tw-shadow);
+    }
+
+    .card.serial-card {
+      flex: 0.85;
+    }
+
+    .card-header {
+      height: 36px;
+      padding: 0 12px;
+      background: var(--tw-surface);
+      border-bottom: 1px solid var(--tw-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--tw-text-strong);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-btn {
+      background: var(--tw-bg);
+      color: var(--tw-text-strong);
+      border: 1px solid var(--tw-border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--tw-accent);
+      color: var(--tw-accent);
+    }
+
+    pre {
+      flex: 1;
+      margin: 0;
+      padding: 12px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: pre;
+    }
+
+    #codigoSalida {
+      background: var(--tw-code-bg);
+      color: var(--tw-code-text);
+    }
+
+    #monitorSerial {
+      background: var(--tw-serial-bg);
+      color: var(--tw-serial-text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    @media (max-width: 900px) {
+      .main { flex-direction: column; overflow-y: auto; }
+      .editor-pane { min-height: 460px; flex: none; }
+      .side-pane { width: 100%; max-width: none; min-width: 0; flex: none; height: 420px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== BARRA SUPERIOR ===== -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="3"/>
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/>
+          </svg>
+        </span>
+        <span>Robot Blocks</span>
+      </div>
+
+      <div class="menu-wrap">
+        <button class="top-btn" onclick="toggleMenu(event, 'menuArchivo')">
+          Archivo ▾
+        </button>
+        <div class="dropdown" id="menuArchivo">
+          <button onclick="nuevoProyecto()">Nuevo proyecto</button>
+          <button onclick="document.getElementById('inputAbrir').click()">Abrir desde .json</button>
+          <button onclick="guardarProyecto()">Guardar como .json</button>
+          <hr>
+          <button onclick="descargarPy()">Exportar main.py</button>
+        </div>
+      </div>
+
+      <button class="top-btn" onclick="alternarTema()" id="btnTema" title="Cambiar entre tema claro y oscuro">
+        <span id="iconoTema">🌙</span> <span id="textoTema">Oscuro</span>
+      </button>
+    </div>
+
+    <div class="topbar-right">
+      <button class="usb-pill" onclick="conectarRobot()" id="btnConectar">
+        <span class="status-dot" id="dotEstado"></span>
+        <span id="textoConectar">Conectar USB</span>
+      </button>
+    </div>
+  </header>
+
+  <input type="file" id="inputAbrir" accept=".json" style="display:none" onchange="abrirProyecto(event)">
+
+  <!-- ===== ÁREA PRINCIPAL ===== -->
+  <main class="main">
+
+    <!-- COLUMNA IZQUIERDA: PESTAÑAS Y ESPACIO DE TRABAJO -->
+    <section class="editor-pane">
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="bloques" onclick="cambiarPestana('bloques', this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Bloques
+        </button>
+        <button class="tab-btn" data-tab="logica" onclick="cambiarPestana('logica', this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Lógica
+        </button>
+        <button class="tab-btn" data-tab="guia" onclick="cambiarPestana('guia', this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+          Guía rápida
+        </button>
+      </nav>
+
+      <div class="workspace-shell">
+        <div class="tab-panel active" id="tab-bloques">
+          <div id="blocklyDiv"></div>
+        </div>
+
+        <!-- ===== PESTAÑA LÓGICA: GUÍA DE CADA BLOQUE ===== -->
+        <div class="tab-panel" id="tab-logica">
+          <div class="info-view">
+            <h2>Cómo funciona cada bloque</h2>
+            <p>Esta guía explica qué hace cada pieza del editor, qué valores necesita y cuándo conviene usarla para programar el comportamiento del robot.</p>
+
+            <!-- MOTORES -->
+            <section class="cat-section">
+              <h3 class="cat-heading"><span class="cat-dot" style="background:#ff8c1a"></span>Motores</h3>
+
+              <article class="block-card">
+                <div class="block-card-top">
+                  <span class="block-pill bg-motores">mover motores [Adelante ▾] a velocidad [80] %</span>
+                  <span class="type-badge">Acción</span>
+                </div>
+                <p>Controla ambos motores al mismo tiempo para desplazar el robot completo: <strong>Adelante</strong>, <strong>Atrás</strong>, <strong>Girar Izquierda</strong>, <strong>Girar Derecha</strong> o <strong>Detener</strong>.</p>
+                <p><strong>Velocidad:</strong> acepta un número de <strong>0 a 100</strong>. Entre más alto sea el número, mayor será la potencia.</p>
+              </article>
+
+              <article class="block-card">
+                <div class="block-card-top">
+                  <span class="block-pill bg-motores">motor [Motor A ▾] girar [Adelante ▾] a velocidad [80] %</span>
+                  <span class="type-badge">Acción</span>
+                </div>
+                <p>Mueve <strong>un solo motor</strong> (A o B) sin afectar al otro. Útil para probar cada rueda por separado o crear giros suaves ajustando velocidades distintas en cada lado.</p>
+                <p><strong>Sentidos disponibles:</strong> Adelante, Atrás o Detener (0 % a 100 % de velocidad).</p>
+              </article>
+
+              <article class="block-card">
+                <div class="block-card-top">
+                  <span class="block-pill bg-motores">detener ambos motores</span>
+                  <span class="type-badge">Acción</span>
+                </div>
+                <p>Frena los dos motores poniendo su velocidad en 0. <strong>No los bloquea para siempre:</strong> vuelven a moverse en cuanto el programa ejecuta un nuevo bloque de movimiento.</p>
+              </article>
+            </section>
+
+            <!-- CONTROL BT -->
+            <section class="cat-section">
+              <h3 class="cat-heading"><span class="cat-dot" style="background:#9966ff"></span>Control BT</h3>
+
+              <article class="block-card">
+                <div class="block-card-top">
+                  <span class="block-pill pill-cond bg-control">control Bluetooth conectado</span>
+                  <span class="type-badge">Condición Sí / No</span>
+                </div>
+                <p>Encaja dentro de bloques <strong>si</strong>. Devuelve <strong>verdadero</strong> cuando el robot ya está enlazado con el control Bluetooth, y <strong>falso</strong> mientras sigue buscándolo.</p>
+              </article>
+
+              <article class="block-card">
+                <div class="block-card-top">
+                  <span class="block-pill pill-cond bg-control">botón del control (byte [13] máscara [Botón A ▾]) presionado</span>
+                  <span class="type-badge">Condición Sí / No</span>
+                </div>
+                <p>Comprueba si un botón específico del control está presionado en ese instante. Se coloca dentro de un bloque <strong>si</strong> para disparar acciones (avanzar, retroceder, girar, etc.).</p>
+                <p><strong>Byte y máscara:</strong> indican la posición del botón dentro del paquete de datos que envía tu modelo de control.</p>
+              </article>
+
+              <article class="block-card">
+                <div class="block-card-top">
+                  <span class="block-pill pill-cond bg-control">valor de palanca (byte [Stick Izquierdo X ▾])</span>
+                  <span class="type-badge">Número (0–255)</span>
+                </div>
+                <p>Lee la posición de una palanca analógica (izquierda o derecha, horizontal o vertical) y devuelve un número entre <strong>0 y 255</strong>.</p>
+                <p><strong>Uso típico:</strong> compáralo con bloques de <strong>Lógica</strong> (menor que, mayor que) para saber hacia dónde se empuja la palanca.</p>
+              </article>
+            </section>
+
+            <!-- PINES -->
+            <section class="cat-section">
+              <h3 class="cat-heading"><span class="cat-dot" style="background:#4c97ff"></span>Pines</h3>
+
+              <article class="block-card">
+                <div class="block-card-top">
+                  <span class="block-pill bg-pines">poner pin GPIO [2] en [ENCENDIDO (1) ▾]</span>
+                  <span class="type-badge">Acción</span>
+                </div>
+                <p>Activa (<strong>1</strong>) o apaga (<strong>0</strong>) una salida auxiliar digital, por ejemplo una luz indicadora (LED) para mostrar visualmente un estado del programa.</p>
+              </article>
+
+              <article class="block-card">
+                <div class="block-card-top">
+                  <span class="block-pill bg-pines">esperar [500] milisegundos</span>
+                  <span class="type-badge">Acción</span>
+                </div>
+                <p>Pausa el programa el tiempo indicado (<strong>1000 ms = 1 segundo</strong>) manteniendo el estado actual de los motores.</p>
+                <p><strong>Importante:</strong> los bloques de motor actúan en microsegundos y pasan de inmediato al siguiente paso; <em>esperar</em> es el bloque que define cuánto tiempo dura cada movimiento o da respiro al ciclo del control.</p>
+              </article>
+            </section>
+
+            <!-- LÓGICA -->
+            <section class="cat-section">
+              <h3 class="cat-heading"><span class="cat-dot" style="background:#e69500"></span>Lógica</h3>
+
+              <article class="block-card">
+                <div class="block-card-top">
+                  <span class="block-pill bg-logica">repetir [mientras ▾] [verdadero] hacer …</span>
+                  <span class="type-badge">Control</span>
+                </div>
+                <p>Repite todo lo que pongas dentro mientras la condición se cumpla. Al encajarle el bloque <strong>verdadero</strong>, crea el ciclo principal infinito que mantiene vivo el programa.</p>
+              </article>
+
+              <article class="block-card">
+                <div class="block-card-top">
+                  <span class="block-pill bg-logica">si [condición] hacer …</span>
+                  <span class="type-badge">Control</span>
+                </div>
+                <p>Ejecuta los bloques internos solo cuando la condición sea verdadera. Haz clic en su <strong>engrane azul</strong> para añadir ramas <strong>si no si</strong> (varias opciones) o <strong>sino</strong> (cuando ninguna se cumple).</p>
+              </article>
+
+              <article class="block-card">
+                <div class="block-card-top">
+                  <span class="block-pill pill-cond bg-logica">[valor] [= ▾] [valor]</span>
+                  <span class="type-badge">Condición Sí / No</span>
+                </div>
+                <p>Compara dos datos usando igual (<code>=</code>), distinto (<code>≠</code>), menor, mayor, etc. Muy útil para evaluar el valor de una palanca del control.</p>
+              </article>
+
+              <article class="block-card">
+                <div class="block-card-top">
+                  <span class="block-pill pill-cond bg-logica">[verdadero ▾]</span>
+                  <span class="type-badge">Condición Sí / No</span>
+                </div>
+                <p>Valor lógico fijo (<strong>verdadero</strong> o <strong>falso</strong>). Normalmente se encaja en <em>repetir mientras</em> para que el robot repita su rutina sin detenerse.</p>
+              </article>
+            </section>
+
+            <!-- DATOS -->
+            <section class="cat-section">
+              <h3 class="cat-heading"><span class="cat-dot" style="background:#44a844"></span>Datos</h3>
+
+              <article class="block-card">
+                <div class="block-card-top">
+                  <span class="block-pill pill-cond bg-datos">[ 0 ]</span>
+                  <span class="type-badge">Número</span>
+                </div>
+                <p>Permite escribir un número para usarlo como velocidad de motores, umbral de una palanca o cualquier comparación numérica.</p>
+              </article>
+
+              <article class="block-card">
+                <div class="block-card-top">
+                  <span class="block-pill bg-datos">imprimir [texto o dato]</span>
+                  <span class="type-badge">Acción</span>
+                </div>
+                <p>Envía un mensaje o el valor de una lectura hacia el <strong>Monitor Serial</strong> en la parte derecha. Sirve para comprobar qué botones o estados está detectando el programa.</p>
+              </article>
+
+              <article class="block-card">
+                <div class="block-card-top">
+                  <span class="block-pill pill-cond bg-datos">" texto "</span>
+                  <span class="type-badge">Texto</span>
+                </div>
+                <p>Contiene una frase o palabra para encajar dentro de <strong>imprimir</strong> (por ejemplo: <code>"Botón A presionado"</code>).</p>
+              </article>
+            </section>
+          </div>
+        </div>
+
+        <!-- ===== PESTAÑA GUÍA RÁPIDA: FLUJO DE TRABAJO ===== -->
+        <div class="tab-panel" id="tab-guia">
+          <div class="info-view">
+            <h2>Flujo rápido de uso</h2>
+            <p>Pasos básicos para armar tu programa correctamente y cargarlo en el robot.</p>
+            <div class="note-box">
+              <strong>1. Estructura base:</strong> Coloca todos tus bloques dentro de un bloque <code>repetir mientras verdadero</code> y añade un <code>esperar</code> después de cada acción de movimiento (500–2000 ms para rutinas automáticas o 30–50 ms al usar el control Bluetooth).
+            </div>
+            <div class="note-box">
+              <strong>2. Control con varios botones:</strong> Usa un solo bloque <code>si</code> con ramas <code>si no si</code> (desde el engrane azul) y un único <code>sino: detener ambos motores</code> al final. Así los motores responden solo cuando ningún botón está activo.
+            </div>
+            <div class="note-box">
+              <strong>3. Cargar en el robot:</strong> Haz clic en <strong>Conectar USB</strong> en la esquina superior derecha, elige el puerto COM correspondiente y presiona la <strong>bandera verde (Cargar)</strong> para guardarlo como <code>main.py</code>. El botón rojo <strong>Detener</strong> frena la ejecución al instante.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMNA DERECHA: CONTROLES, CÓDIGO Y MONITOR SERIAL -->
+    <aside class="side-pane">
+      <div class="stage-controls">
+        <div class="flag-group">
+          <button id="btnCargar" class="stage-icon-btn btn-upload" onclick="cargarEnRobot()" disabled title="Guardar como main.py y reiniciar el robot">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M5 3v18M5 4h11l-2 4.5L16 13H5"/>
+            </svg>
+            Cargar
+          </button>
+
+          <button id="btnDetener" class="stage-icon-btn btn-stop" onclick="detenerRobot()" disabled title="Detener ejecución en el robot (Ctrl+C)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="7.5,2 16.5,2 22,7.5 22,16.5 16.5,22 7.5,22 2,16.5 2,7.5"/>
+            </svg>
+            Detener
+          </button>
+        </div>
+
+        <span class="state-label" id="estado">Desconectado</span>
+      </div>
+
+      <!-- TARJETA SUPERIOR: CÓDIGO MICROPYTHON -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            main.py (MicroPython)
+          </span>
+          <div class="card-actions">
+            <button class="mini-btn" id="btnCopiar" onclick="copiarPython()">Copiar</button>
+            <button class="mini-btn" onclick="descargarPy()">.py</button>
+          </div>
+        </div>
+        <pre id="codigoSalida"># Arrastra bloques desde la izquierda para generar código MicroPython...</pre>
+      </div>
+
+      <!-- TARJETA INFERIOR: MONITOR SERIAL -->
+      <div class="card serial-card">
+        <div class="card-header">
+          <span class="card-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            Monitor Serial
+          </span>
+          <div class="card-actions">
+            <button class="mini-btn" onclick="limpiarSerial()">Limpiar</button>
+          </div>
+        </div>
+        <pre id="monitorSerial">Conecta el robot por USB (115200 baudios) para cargar y ver mensajes...</pre>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    // =========================================================
+    // 1. DEFINICIÓN DE BLOQUES (ESTILO Y COLORES TURBOWARP)
+    // =========================================================
+    Blockly.common.defineBlocksWithJsonArray([
+      // --- CONTROL BLUETOOTH ---
+      {
+        "type": "esp32_control_conectado",
+        "message0": "control Bluetooth conectado",
+        "output": "Boolean",
+        "colour": "#9966FF",
+        "tooltip": "Verdadero cuando el robot ya se emparejó con el control Bluetooth"
+      },
+      {
+        "type": "esp32_control_boton",
+        "message0": "botón del control (byte %1 máscara %2) presionado",
+        "args0": [
+          { "type": "field_number", "name": "BYTE", "value": 13, "min": 0, "max": 64 },
+          {
+            "type": "field_dropdown",
+            "name": "MASCARA",
+            "options": [
+              ["Botón A / Principal (1)", "1"],
+              ["Botón B / Secundario (2)", "2"],
+              ["Botón X (4)", "4"],
+              ["Botón Y (8)", "8"],
+              ["Gatillo LB / L1 (16)", "16"],
+              ["Gatillo RB / R1 (32)", "32"]
+            ]
+          }
+        ],
+        "output": "Boolean",
+        "colour": "#9966FF",
+        "tooltip": "Lee un botón del paquete de datos recibido por Bluetooth"
+      },
+      {
+        "type": "esp32_control_eje",
+        "message0": "valor de palanca (byte %1)",
+        "args0": [
+          {
+            "type": "field_dropdown",
+            "name": "EJE_BYTE",
+            "options": [
+              ["Stick Izquierdo X (byte 1)", "1"],
+              ["Stick Izquierdo Y (byte 3)", "3"],
+              ["Stick Derecho X (byte 5)", "5"],
+              ["Stick Derecho Y (byte 7)", "7"]
+            ]
+          }
+        ],
+        "output": "Number",
+        "colour": "#9966FF",
+        "tooltip": "Devuelve el valor del eje analógico (0 a 255)"
+      },
+
+      // --- MOTORES ---
+      {
+        "type": "esp32_motores_mover",
+        "message0": "mover motores %1 a velocidad %2 %%",
+        "args0": [
+          {
+            "type": "field_dropdown",
+            "name": "DIRECCION",
+            "options": [
+              ["Adelante", "adelante"],
+              ["Atrás", "atras"],
+              ["Girar Izquierda", "izquierda"],
+              ["Girar Derecha", "derecha"],
+              ["Detener", "detener"]
+            ]
+          },
+          { "type": "input_value", "name": "VEL", "check": "Number" }
+        ],
+        "inputsInline": true,
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": "#FF8C1A",
+        "tooltip": "Controla ambos motores (A y B) con velocidad de 0 a 100%"
+      },
+      {
+        "type": "esp32_motor_individual",
+        "message0": "motor %1 girar %2 a velocidad %3 %%",
+        "args0": [
+          {
+            "type": "field_dropdown",
+            "name": "MOTOR",
+            "options": [
+              ["Motor A", "A"],
+              ["Motor B", "B"]
+            ]
+          },
+          {
+            "type": "field_dropdown",
+            "name": "SENTIDO",
+            "options": [
+              ["Adelante", "1"],
+              ["Atrás", "-1"],
+              ["Detener", "0"]
+            ]
+          },
+          { "type": "input_value", "name": "VEL", "check": "Number" }
+        ],
+        "inputsInline": true,
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": "#FF8C1A",
+        "tooltip": "Controla el Motor A o el Motor B de forma independiente"
+      },
+      {
+        "type": "esp32_motores_detener",
+        "message0": "detener ambos motores",
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": "#FF8C1A",
+        "tooltip": "Pone la velocidad de ambos motores en 0 hasta la siguiente instrucción"
+      },
+
+      // --- PINES Y TIEMPO ---
+      {
+        "type": "esp32_pin_salida",
+        "message0": "poner pin GPIO %1 en %2",
+        "args0": [
+          { "type": "field_number", "name": "PIN", "value": 2, "min": 0, "max": 39 },
+          {
+            "type": "field_dropdown",
+            "name": "VAL",
+            "options": [["ENCENDIDO (1)", "1"], ["APAGADO (0)", "0"]]
+          }
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": "#4C97FF",
+        "tooltip": "Activa (1) o apaga (0) una salida digital auxiliar"
+      },
+      {
+        "type": "esp32_delay_ms",
+        "message0": "esperar %1 milisegundos",
+        "args0": [
+          { "type": "field_number", "name": "MS", "value": 500, "min": 1 }
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": "#4C97FF",
+        "tooltip": "Pausa el programa el tiempo indicado manteniendo el estado actual"
+      }
+    ]);
+
+    // =========================================================
+    // 2. DRIVERS MICROPYTHON (BLE HID + MOTORES PWM)
+    // =========================================================
+    function registrarDriverBLE(generator) {
+      generator.definitions_['import_ble'] = 'import bluetooth, struct, time';
+      generator.definitions_['ble_hid_host'] = [
+        '_ble = bluetooth.BLE()',
+        '_ble.active(True)',
+        '_conn = None',
+        '_mando_listo = False',
+        '_hid_rango = None',
+        '_handles_notify = []',
+        '_datos_hid = bytearray(32)',
+        '',
+        'def _es_gamepad(adv):',
+        '    i = 0',
+        '    while i < len(adv):',
+        '        l = adv[i]',
+        '        if l == 0: break',
+        '        t = adv[i + 1]',
+        '        d = adv[i + 2 : i + 1 + l]',
+        '        if t in (0x02, 0x03) and b"\\x12\\x18" in d: return True',
+        '        if t == 0x19 and d in (b"\\xc4\\x03", b"\\xc3\\x03"): return True',
+        '        i += 1 + l',
+        '    return False',
+        '',
+        'def _suscribir_siguiente():',
+        '    global _mando_listo',
+        '    if _handles_notify:',
+        '        h = _handles_notify.pop(0)',
+        '        _ble.gattc_write(_conn, h + 1, b"\\x01\\x00", 1)',
+        '    else:',
+        '        _mando_listo = True',
+        '        print("Control emparejado correctamente")',
+        '',
+        'def _ble_irq(event, data):',
+        '    global _conn, _mando_listo, _hid_rango, _datos_hid',
+        '    if event == 5:  # _IRQ_SCAN_RESULT',
+        '        addr_type, addr, adv_type, rssi, adv_data = data',
+        '        if _es_gamepad(adv_data):',
+        '            _ble.gap_scan(None)',
+        '            _ble.gap_connect(addr_type, addr)',
+        '    elif event == 7:  # _IRQ_PERIPHERAL_CONNECT',
+        '        _conn = data[0]',
+        '        _ble.gattc_discover_services(_conn)',
+        '    elif event == 8:  # _IRQ_PERIPHERAL_DISCONNECT',
+        '        _conn = None',
+        '        _mando_listo = False',
+        '        print("Control desconectado. Buscando...")',
+        '        _ble.gap_scan(0, 30000, 30000)',
+        '    elif event == 9:  # _IRQ_GATTC_SERVICE_RESULT',
+        '        conn_h, start_h, end_h, uuid = data',
+        '        if uuid == bluetooth.UUID(0x1812):',
+        '            _hid_rango = (start_h, end_h)',
+        '    elif event == 10 and _hid_rango:  # _IRQ_GATTC_SERVICE_DONE',
+        '        _ble.gattc_discover_characteristics(_conn, _hid_rango[0], _hid_rango[1])',
+        '    elif event == 11:  # _IRQ_GATTC_CHARACTERISTIC_RESULT',
+        '        conn_h, def_h, val_h, props, uuid = data',
+        '        if uuid == bluetooth.UUID(0x2A4D) and (props & 0x10):',
+        '            _handles_notify.append(val_h)',
+        '    elif event == 12:  # _IRQ_GATTC_CHARACTERISTIC_DONE',
+        '        _suscribir_siguiente()',
+        '    elif event == 17:  # _IRQ_GATTC_WRITE_DONE',
+        '        _suscribir_siguiente()',
+        '    elif event == 18:  # _IRQ_GATTC_NOTIFY',
+        '        n_data = bytes(data[2])',
+        '        _datos_hid[:len(n_data)] = n_data',
+        '',
+        '_ble.irq(_ble_irq)',
+        'print("Buscando control Bluetooth...")',
+        '_ble.gap_scan(0, 30000, 30000)'
+      ].join('\n');
+    }
+
+    function registrarDriverMotores(generator) {
+      generator.definitions_['import_motores'] = 'from machine import Pin, PWM';
+      generator.definitions_['init_motores'] = [
+        '# Configuración de motores A y B',
+        '_ain1 = Pin(14, Pin.OUT)',
+        '_ain2 = Pin(12, Pin.OUT)',
+        '_pwma = PWM(Pin(13), freq=1000)',
+        '_pwma.duty_u16(0)',
+        '',
+        '_bin1 = Pin(27, Pin.OUT)',
+        '_bin2 = Pin(26, Pin.OUT)',
+        '_pwmb = PWM(Pin(25), freq=1000)',
+        '_pwmb.duty_u16(0)',
+        '',
+        'def _set_motor_a(sentido, vel):',
+        '    duty = int(max(0, min(100, vel)) * 65535 // 100)',
+        '    if sentido == 1:',
+        '        _ain1.value(1)',
+        '        _ain2.value(0)',
+        '    elif sentido == -1:',
+        '        _ain1.value(0)',
+        '        _ain2.value(1)',
+        '    else:',
+        '        _ain1.value(0)',
+        '        _ain2.value(0)',
+        '        duty = 0',
+        '    _pwma.duty_u16(duty)',
+        '',
+        'def _set_motor_b(sentido, vel):',
+        '    duty = int(max(0, min(100, vel)) * 65535 // 100)',
+        '    if sentido == 1:',
+        '        _bin1.value(1)',
+        '        _bin2.value(0)',
+        '    elif sentido == -1:',
+        '        _bin1.value(0)',
+        '        _bin2.value(1)',
+        '    else:',
+        '        _bin1.value(0)',
+        '        _bin2.value(0)',
+        '        duty = 0',
+        '    _pwmb.duty_u16(duty)',
+        '',
+        'def _mover_robot(direccion, vel):',
+        '    if direccion == "adelante":',
+        '        _set_motor_a(1, vel)',
+        '        _set_motor_b(1, vel)',
+        '    elif direccion == "atras":',
+        '        _set_motor_a(-1, vel)',
+        '        _set_motor_b(-1, vel)',
+        '    elif direccion == "izquierda":',
+        '        _set_motor_a(-1, vel)',
+        '        _set_motor_b(1, vel)',
+        '    elif direccion == "derecha":',
+        '        _set_motor_a(1, vel)',
+        '        _set_motor_b(-1, vel)',
+        '    else:',
+        '        _set_motor_a(0, 0)',
+        '        _set_motor_b(0, 0)'
+      ].join('\n');
+    }
+
+    // =========================================================
+    // 3. GENERADORES DE CADA BLOQUE
+    // =========================================================
+    python.pythonGenerator.forBlock['esp32_control_conectado'] = function(block, generator) {
+      registrarDriverBLE(generator);
+      return ['_mando_listo', python.Order.ATOMIC];
+    };
+
+    python.pythonGenerator.forBlock['esp32_control_boton'] = function(block, generator) {
+      registrarDriverBLE(generator);
+      const byteIdx = block.getFieldValue('BYTE');
+      const mask = block.getFieldValue('MASCARA');
+      return [`bool(_datos_hid[${byteIdx}] & ${mask})`, python.Order.FUNCTION_CALL];
+    };
+
+    python.pythonGenerator.forBlock['esp32_control_eje'] = function(block, generator) {
+      registrarDriverBLE(generator);
+      const byteIdx = block.getFieldValue('EJE_BYTE');
+      return [`_datos_hid[${byteIdx}]`, python.Order.ATOMIC];
+    };
+
+    python.pythonGenerator.forBlock['esp32_motores_mover'] = function(block, generator) {
+      registrarDriverMotores(generator);
+      const dir = block.getFieldValue('DIRECCION');
+      const vel = generator.valueToCode(block, 'VEL', python.Order.ATOMIC) || '0';
+      return `_mover_robot("${dir}", ${vel})\n`;
+    };
+
+    python.pythonGenerator.forBlock['esp32_motor_individual'] = function(block, generator) {
+      registrarDriverMotores(generator);
+      const motor = block.getFieldValue('MOTOR');
+      const sentido = block.getFieldValue('SENTIDO');
+      const vel = generator.valueToCode(block, 'VEL', python.Order.ATOMIC) || '0';
+      const fn = motor === 'A' ? '_set_motor_a' : '_set_motor_b';
+      return `${fn}(${sentido}, ${vel})\n`;
+    };
+
+    python.pythonGenerator.forBlock['esp32_motores_detener'] = function(block, generator) {
+      registrarDriverMotores(generator);
+      return `_mover_robot("detener", 0)\n`;
+    };
+
+    python.pythonGenerator.forBlock['esp32_pin_salida'] = function(block, generator) {
+      generator.definitions_['import_pin'] = 'from machine import Pin';
+      const pin = block.getFieldValue('PIN');
+      const val = block.getFieldValue('VAL');
+      return `Pin(${pin}, Pin.OUT).value(${val})\n`;
+    };
+
+    python.pythonGenerator.forBlock['esp32_delay_ms'] = function(block, generator) {
+      generator.definitions_['import_time'] = 'import time';
+      const ms = block.getFieldValue('MS');
+      return `time.sleep_ms(${ms})\n`;
+    };
+
+    // =========================================================
+    // 4. TEMAS, TOOLBOX Y WORKSPACE (RENDERER ZELOS)
+    // =========================================================
+    const baseTheme = Blockly.Themes.Zelos || Blockly.Themes.Classic;
+
+    const temaClaro = Blockly.Theme.defineTheme('turbowarp_claro', {
+      base: baseTheme,
+      componentStyles: {
+        workspaceBackgroundColour: '#f9f9f9',
+        toolboxBackgroundColour: '#ffffff',
+        toolboxForegroundColour: '#575e75',
+        flyoutBackgroundColour: '#f9f9f9',
+        flyoutForegroundColour: '#575e75',
+        flyoutOpacity: 1,
+        scrollbarColour: '#c8cdd5',
+        insertionMarkerColour: '#ff4c4c',
+        insertionMarkerOpacity: 0.3
+      }
+    });
+
+    const temaOscuro = Blockly.Theme.defineTheme('turbowarp_oscuro', {
+      base: baseTheme,
+      componentStyles: {
+        workspaceBackgroundColour: '#141414',
+        toolboxBackgroundColour: '#1e1e1e',
+        toolboxForegroundColour: '#d4d4d4',
+        flyoutBackgroundColour: '#1a1a1a',
+        flyoutForegroundColour: '#d4d4d4',
+        flyoutOpacity: 1,
+        scrollbarColour: '#4a4f59',
+        insertionMarkerColour: '#ff4c4c',
+        insertionMarkerOpacity: 0.45
+      }
+    });
+
+    const toolbox = {
+      kind: 'categoryToolbox',
+      contents: [
+        {
+          kind: 'category',
+          name: 'Motores',
+          colour: '#FF8C1A',
+          cssconfig: { container: 'tw-cat-wrap tw-motores', selected: 'tw-selected' },
+          contents: [
+            {
+              kind: 'block',
+              type: 'esp32_motores_mover',
+              inputs: {
+                VEL: { shadow: { type: 'math_number', fields: { NUM: 80 } } }
+              }
+            },
+            {
+              kind: 'block',
+              type: 'esp32_motor_individual',
+              inputs: {
+                VEL: { shadow: { type: 'math_number', fields: { NUM: 80 } } }
+              }
+            },
+            { kind: 'block', type: 'esp32_motores_detener' }
+          ]
+        },
+        {
+          kind: 'category',
+          name: 'Control BT',
+          colour: '#9966FF',
+          cssconfig: { container: 'tw-cat-wrap tw-control', selected: 'tw-selected' },
+          contents: [
+            { kind: 'block', type: 'esp32_control_conectado' },
+            { kind: 'block', type: 'esp32_control_boton' },
+            { kind: 'block', type: 'esp32_control_eje' }
+          ]
+        },
+        {
+          kind: 'category',
+          name: 'Pines',
+          colour: '#4C97FF',
+          cssconfig: { container: 'tw-cat-wrap tw-pines', selected: 'tw-selected' },
+          contents: [
+            { kind: 'block', type: 'esp32_pin_salida' },
+            { kind: 'block', type: 'esp32_delay_ms' }
+          ]
+        },
+        {
+          kind: 'category',
+          name: 'Lógica',
+          colour: '#FFAB19',
+          cssconfig: { container: 'tw-cat-wrap tw-logica', selected: 'tw-selected' },
+          contents: [
+            { kind: 'block', type: 'controls_whileUntil' },
+            { kind: 'block', type: 'controls_if' },
+            { kind: 'block', type: 'logic_compare' },
+            { kind: 'block', type: 'logic_boolean' }
+          ]
+        },
+        {
+          kind: 'category',
+          name: 'Datos',
+          colour: '#59C059',
+          cssconfig: { container: 'tw-cat-wrap tw-datos', selected: 'tw-selected' },
+          contents: [
+            { kind: 'block', type: 'math_number' },
+            { kind: 'block', type: 'text_print' },
+            { kind: 'block', type: 'text' }
+          ]
+        }
+      ]
+    };
+
+    const workspace = Blockly.inject('blocklyDiv', {
+      toolbox: toolbox,
+      renderer: 'zelos',
+      theme: temaClaro,
+      media: 'blockly/media/',
+      trashcan: true,
+      grid: { spacing: 24, length: 2, colour: '#d0d7de', snap: true },
+      zoom: {
+        controls: true,
+        wheel: true,
+        startScale: 0.9,
+        maxScale: 2.5,
+        minScale: 0.35,
+        scaleSpeed: 1.15
+      }
+    });
+
+    function actualizarCodigo(event) {
+      if (event && event.isUiEvent) return;
+      const codigo = python.pythonGenerator.workspaceToCode(workspace);
+      document.getElementById('codigoSalida').textContent =
+        codigo || '# Arrastra bloques desde la izquierda para generar código MicroPython...';
+    }
+
+    workspace.addChangeListener(actualizarCodigo);
+    actualizarCodigo();
+
+    window.addEventListener('resize', () => Blockly.svgResize(workspace));
+
+    // =========================================================
+    // 5. INTERFAZ: PESTAÑAS, MENÚS, TEMA Y GUARDADO
+    // =========================================================
+    function cambiarPestana(nombre, boton) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      boton.classList.add('active');
+      document.getElementById('tab-' + nombre).classList.add('active');
+      if (nombre === 'bloques') {
+        requestAnimationFrame(() => Blockly.svgResize(workspace));
+      }
+    }
+
+    function toggleMenu(event, id) {
+      event.stopPropagation();
+      const menu = document.getElementById(id);
+      const estabaAbierto = menu.classList.contains('open');
+      document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('open'));
+      if (!estabaAbierto) menu.classList.add('open');
+    }
+
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('open'));
+    });
+
+    function alternarTema() {
+      const oscuro = document.body.classList.toggle('dark');
+      workspace.setTheme(oscuro ? temaOscuro : temaClaro);
+      document.getElementById('iconoTema').textContent = oscuro ? '☀️' : '🌙';
+      document.getElementById('textoTema').textContent = oscuro ? 'Claro' : 'Oscuro';
+    }
+
+    function nuevoProyecto() {
+      if (workspace.getAllBlocks(false).length > 0 && !confirm('¿Limpiar todos los bloques del área de trabajo?')) {
+        return;
+      }
+      workspace.clear();
+      actualizarCodigo();
+    }
+
+    function guardarProyecto() {
+      const estado = Blockly.serialization.workspaces.save(workspace);
+      const blob = new Blob([JSON.stringify(estado, null, 2)], { type: 'application/json' });
+      const enlace = document.createElement('a');
+      enlace.href = URL.createObjectURL(blob);
+      enlace.download = 'proyecto_robot.json';
+      enlace.click();
+      URL.revokeObjectURL(enlace.href);
+    }
+
+    function abrirProyecto(event) {
+      const archivo = event.target.files[0];
+      if (!archivo) return;
+      const lector = new FileReader();
+      lector.onload = () => {
+        try {
+          const datos = JSON.parse(lector.result);
+          workspace.clear();
+          Blockly.serialization.workspaces.load(datos, workspace);
+          actualizarCodigo();
+        } catch (err) {
+          alert('El archivo no es un proyecto válido de Blockly.');
+        }
+      };
+      lector.readAsText(archivo);
+      event.target.value = '';
+    }
+
+    function copiarPython() {
+      const codigo = python.pythonGenerator.workspaceToCode(workspace);
+      navigator.clipboard.writeText(codigo).then(() => {
+        const btn = document.getElementById('btnCopiar');
+        btn.textContent = '¡Copiado!';
+        setTimeout(() => { btn.textContent = 'Copiar'; }, 1400);
+      });
+    }
+
+    function descargarPy() {
+      const codigo = python.pythonGenerator.workspaceToCode(workspace);
+      const blob = new Blob([codigo], { type: 'text/x-python' });
+      const enlace = document.createElement('a');
+      enlace.href = URL.createObjectURL(blob);
+      enlace.download = 'main.py';
+      enlace.click();
+      URL.revokeObjectURL(enlace.href);
+    }
+
+    function limpiarSerial() {
+      document.getElementById('monitorSerial').textContent = '';
+    }
+
+    function agregarLogSerial(texto) {
+      const consola = document.getElementById('monitorSerial');
+      consola.textContent += texto;
+      consola.scrollTop = consola.scrollHeight;
+    }
+
+    // =========================================================
+    // 6. WEB SERIAL (CONECTAR, CARGAR MAIN.PY Y DETENER)
+    // =========================================================
+    let puertoSerial = null;
+
+    function actualizarEstadoConexion(conectado, mensaje) {
+      document.getElementById('dotEstado').classList.toggle('connected', conectado);
+      document.getElementById('textoConectar').textContent = conectado ? 'USB Conectado' : 'Conectar USB';
+      document.getElementById('estado').textContent = mensaje;
+      document.getElementById('btnCargar').disabled = !conectado;
+      document.getElementById('btnDetener').disabled = !conectado;
+    }
+
+    async function conectarRobot() {
+      if (!('serial' in navigator)) {
+        alert('Tu navegador no soporta Web Serial. Abre esta página en Chrome o Edge mediante http://localhost:8080.');
+        return;
+      }
+      try {
+        puertoSerial = await navigator.serial.requestPort();
+        await puertoSerial.open({ baudRate: 115200 });
+        actualizarEstadoConexion(true, 'Listo para cargar');
+        document.getElementById('monitorSerial').textContent = '[USB] Puerto serial conectado a 115200 baudios.\n';
+        leerSerial();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function leerSerial() {
+      const decodificador = new TextDecoderStream();
+      puertoSerial.readable.pipeTo(decodificador.writable).catch(() => {});
+      const lector = decodificador.readable.getReader();
+      try {
+        while (true) {
+          const { value, done } = await lector.read();
+          if (done) break;
+          if (value) agregarLogSerial(value);
+        }
+      } catch (err) {
+        agregarLogSerial('\n[USB] Conexión cerrada.\n');
+        actualizarEstadoConexion(false, 'Desconectado');
+      } finally {
+        lector.releaseLock();
+      }
+    }
+
+    function textoABase64(texto) {
+      const bytes = new TextEncoder().encode(texto);
+      const binario = Array.from(bytes, (b) => String.fromCodePoint(b)).join('');
+      return btoa(binario);
+    }
+
+    async function detenerRobot() {
+      if (!puertoSerial || !puertoSerial.writable) return;
+      const escritor = puertoSerial.writable.getWriter();
+      try {
+        await escritor.write(new TextEncoder().encode('\x03'));
+        agregarLogSerial('\n[STOP] Señal de parada enviada (Ctrl+C).\n');
+        document.getElementById('estado').textContent = 'Detenido';
+      } finally {
+        escritor.releaseLock();
+      }
+    }
+
+    async function cargarEnRobot() {
+      if (!puertoSerial || !puertoSerial.writable) return;
+
+      const codigoPython = python.pythonGenerator.workspaceToCode(workspace);
+      const codigoBase64 = textoABase64(codigoPython);
+
+      const comandoGrabado = [
+        'import ubinascii, machine',
+        `with open('main.py', 'wb') as f:`,
+        `    f.write(ubinascii.a2b_base64('${codigoBase64}'))`,
+        `print('\\n[OK] Codigo guardado en main.py. Reiniciando...')`,
+        'machine.reset()'
+      ].join('\n');
+
+      const codificador = new TextEncoder();
+      const escritor = puertoSerial.writable.getWriter();
+
+      try {
+        await escritor.write(codificador.encode('\x03'));
+        await new Promise(r => setTimeout(r, 150));
+        await escritor.write(codificador.encode('\x05'));
+        await new Promise(r => setTimeout(r, 150));
+        await escritor.write(codificador.encode(comandoGrabado + '\r\n'));
+        await escritor.write(codificador.encode('\x04'));
+        document.getElementById('estado').textContent = 'Cargado en main.py';
+      } finally {
+        escritor.releaseLock();
+      }
+    }
+  </script>
+</body>
+</html>
